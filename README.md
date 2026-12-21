@@ -14,9 +14,11 @@ A retail data warehouse in SQL Server that brings in-store and online sales toge
 
 The warehouse follows the Medallion Architecture:
 
-1. **Bronze:** 19 raw source tables, loaded as they are
-2. **Silver:** cleaned data, with standardised text, handled missing values and corrected data types
+1. **Bronze:** 19 raw source tables, loaded from CSV files as they are
+2. **Silver:** cleaned data, with standardised text, handled missing values, corrected data types and derived columns such as line totals and delivery days
 3. **Gold:** a star schema ready for reporting
+
+The Bronze and Silver loads are stored procedures. Each one logs the rows loaded per table, and the Silver load also checks for missing IDs, duplicates and negative values.
 
 ## Gold layer
 
@@ -42,11 +44,23 @@ Five pages: Sales, Products & Promotions, Customers, Delivery & Operations, and 
 
 ## Files
 
-- `06_Gold_Layer.sql`: creates and loads the Gold layer for this project
-- `schema.png`: the Power BI data model
-- `ddl_bronze.sql` and `ddl_silver.sql`: Bronze and Silver table definitions for a separate CRM, ERP and web dataset. The Gold script does not use them.
+Run the numbered scripts in order in SQL Server:
 
-The retail Bronze and Silver scripts and the Power BI file are not in this repository yet, so the Gold script cannot be run on its own.
+1. `01_Setup.sql`: creates the database and the three schemas
+2. `02_Bronze_DDL.sql`: creates the Bronze tables
+3. `03_Bronze_Procedure.sql`: loads the CSV files into Bronze
+4. `04_Silver_DDL.sql`: creates the Silver tables
+5. `05_Silver_Procedure.sql`: cleans the data and loads Silver
+6. `06_Gold_Layer.sql`: creates and loads the Gold layer
+
+The Bronze load reads from `C:\DataWarehouse\Datasets\`. Change that path to match your own folder.
+
+Other files:
+
+- `schema.png`: the Power BI data model
+- `ddl_bronze.sql` and `ddl_silver.sql`: table definitions for a separate CRM, ERP and web dataset, not used by this project
+
+The source CSV files and the Power BI file are not in this repository.
 
 ## Tools
 
