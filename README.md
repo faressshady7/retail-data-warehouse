@@ -1,52 +1,53 @@
-# Enterprise Retail Data Warehouse & BI Analytics Architecture
+# Retail Data Warehouse and Power BI Dashboard
 
-This repository contains an end-to-end Enterprise Data Warehouse (EDW) implementation built using Microsoft SQL Server and Power BI. The project follows a modern Medallion Architecture (Bronze, Silver, and Gold layers) to extract, cleanse, transform, and model raw operational retail data (OLTP) into a high-performance Galaxy Star Schema tailored for business intelligence and reporting.
+A retail data warehouse in SQL Server that brings in-store and online sales together, with a Power BI dashboard on top. Built as a team project at the German International University (GIU).
 
----
+![Gold layer data model](schema.png)
 
+## Key findings
 
-### 1. Source / Bronze Layer (Raw Landing)
-* **Purpose**: Serves as the initial landing zone for raw operational data extracted directly from the OLTP source.
-* **Features**: Preserves original row structures, null values, and raw datatypes for full auditability and line-of-sight data lineage.
-* **Entities (19 Tables)**: `CUSTOMERS`, `PRODUCTS`, `BRANDS`, `DEPARTMENTS`, `POS_TRANSACTIONS`, `TRANSACTION_ITEMS`, `ONLINE_ORDERS`, `ONLINE_ORDER_ITEMS`, `PAYMENTS`, `PROMOTIONS`, `STORES`, `REGISTERS`, `EMPLOYEES`, `INVENTORY`, `WAREHOUSES`, `DELIVERIES`, `DELIVERY_PROVIDERS`, `SUPPLIERS`, `PRODUCT_SUPPLIERS`.
+- Revenue was 298K below the 1.2M target
+- In-store sales made up about 72% of revenue, and online about 28%
+- 76.8% of deliveries met the service level, against a target of 85%
 
-### 2. Silver Layer (Cleansing & Transformation)
-* **Purpose**: Acts as the curated, validated reporting layer where data quality issues are addressed.
-* **Transformations Applied**:
-  * Text standardization (e.g., casing alignment and `TRIM` applied to string values)[cite: 1, 2].
-  * Standardized gender fields (`M`/`Male` -> `Male`, `F`/`Female` -> `Female`)[cite: 1, 2].
-  * Handling and flagging missing or null attributes (`Quantity`, `Unit_Price`, `Discount_Percent`).
-  * Derived fields, such as concatenating customer full names (`First_Name` + `Last_Name`)[cite: 1, 2].
-  * Datatype conversions for dates, timestamps, and financial amounts.
-  * Integrated automated logging table (`silver.ETL_LOG`) to audit ETL loads.
+## How it works
 
-### 3. Gold Layer (Dimensional Modeling - Galaxy Schema)
-* **Architecture**: A multi-fact (Galaxy) Star Schema featuring conformed shared dimensions across distinct business channels.
-* **Fact Tables**:
-  * `gold.fact_pos_sales`: Point-of-Sale (in-store) line-item granularity.
-  * `gold.fact_online_sales`: E-commerce order line-item granularity incorporating fulfillment and delivery logistics.
-* **Conformed & Specific Dimensions**:
-  * `gold.dim_date`: Generated calendar dimension spanning 2020–2030 with time intelligence attributes[cite: 2].
-  * `gold.dim_customer`: Customer demographic and loyalty profiles[cite: 2].
-  * `gold.dim_product`: Integrated hierarchy (Products, Brands, Departments)[cite: 2].
-  * `gold.dim_promotion`: Marketing campaign tracking and discount rules[cite: 2].
-  * `gold.dim_store` & `gold.dim_employee`: Physical retail operational network[cite: 2].
-  * `gold.dim_warehouse` & `gold.dim_delivery_provider`: Supply chain & logistics[cite: 2].
+The warehouse follows the Medallion Architecture:
 
----
+1. **Bronze:** 19 raw source tables, loaded as they are
+2. **Silver:** cleaned data, with standardised text, handled missing values and corrected data types
+3. **Gold:** a star schema ready for reporting
 
-## Technologies Used
+## Gold layer
 
-* **Database Management**: Microsoft SQL Server (SSMS)
-* **Data Modeling & ETL**: T-SQL Scripts (Schemas, DDL, Insert/Select Transformations, Dynamic Data Generation)[cite: 1, 2]
-* **Data Visualization**: Power BI (DirectQuery / Import, DAX Time Intelligence, Star Schema Modeling)
+Two fact tables share common dimensions, which makes this a galaxy schema.
 
----
+| Table | One row per |
+|---|---|
+| `fact_pos_sales` | Item in an in-store transaction |
+| `fact_online_sales` | Item in an online order, with delivery details |
 
-## Data Model & ERD
+The 8 dimensions are date, customer, product, promotion, store, employee, warehouse and delivery provider.
 
-Below is the conceptual layout of the Gold Layer Star Schema[cite: 2]:
+Design choices:
 
-* **Fact Tables**: `gold.fact_pos_sales`, `gold.fact_online_sales`[cite: 2]
-* **Dimensions**: `dim_date`, `dim_customer`, `dim_product`, `dim_promotion`, `dim_store`, `dim_employee`, `dim_warehouse`, `dim_delivery_provider`[cite: 2]
-* **Relationships**: Multi-dimensional One-to-Many (`1:*`) relationships enforced from dimension surrogate keys to fact foreign keys[cite: 2].
+- **Surrogate keys** on every dimension, with foreign keys from both fact tables
+- **An "Unknown" row** in each dimension, so sales with missing details are kept instead of dropped
+- **A date table** covering 2020 to 2030
+- **Row counts** for every table at the end of the script, to check the load
+
+## Power BI dashboard
+
+Five pages: Sales, Products & Promotions, Customers, Delivery & Operations, and Cross-Channel. It uses 19 DAX measures, including month-to-date, year-to-date and year-over-year growth, and answers 15 business questions.
+
+## Files
+
+- `06_Gold_Layer.sql`: creates and loads the Gold layer for this project
+- `schema.png`: the Power BI data model
+- `ddl_bronze.sql` and `ddl_silver.sql`: Bronze and Silver table definitions for a separate CRM, ERP and web dataset. The Gold script does not use them.
+
+The retail Bronze and Silver scripts and the Power BI file are not in this repository yet, so the Gold script cannot be run on its own.
+
+## Tools
+
+SQL Server, T-SQL, Power BI, DAX, Tabular Editor
