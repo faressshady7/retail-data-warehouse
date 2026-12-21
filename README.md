@@ -6,9 +6,9 @@ A retail data warehouse in SQL Server that brings in-store and online sales toge
 
 ## Key findings
 
-- Revenue was 298K below the 1.2M target
+- Total revenue was 3.20M across 2024 and 2025: 2.30M in-store and 0.90M online
 - In-store sales made up about 72% of revenue, and online about 28%
-- 76.8% of deliveries met the service level, against a target of 85%
+- 76.8% of dispatched online order lines were delivered, against a target of 85%. The rest were in transit or returned
 
 ## How it works
 
@@ -40,7 +40,7 @@ Design choices:
 
 ## Power BI dashboard
 
-Five pages: Sales, Products & Promotions, Customers, Delivery & Operations, and Cross-Channel. It uses 19 DAX measures, including month-to-date, year-to-date and year-over-year growth, and answers 15 business questions.
+Five pages: Sales, Products & Promotions, Customers, Delivery & Operations, and Cross-Channel. It uses 33 DAX measures, including month-to-date, year-to-date and year-over-year growth, and answers 15 business questions.
 
 ## Files
 
