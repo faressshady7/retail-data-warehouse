@@ -58,9 +58,10 @@ The Bronze load reads from `C:\DataWarehouse\Datasets\`. Change that path to mat
 Other files:
 
 - `schema.png`: the Power BI data model
+- `retail-dashboard.pbix`: the Power BI dashboard, with the data included. Open it in Power BI Desktop
 - `ddl_bronze.sql` and `ddl_silver.sql`: table definitions for a separate CRM, ERP and web dataset, not used by this project
 
-The source CSV files and the Power BI file are not in this repository.
+The source CSV files are not in this repository. The "Revenue vs Target" cards in the dashboard show 901K, which is online revenue only, so they understate total revenue.
 
 ## Tools
 
